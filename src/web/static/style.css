@@ -675,6 +675,24 @@ body.hide-unreliable tr.unreliable { display: none; }
 .badge.ready::before { background: var(--accent); }
 /* 未入手のカードは、あることは示しつつ主張を弱める */
 .progress-table tr.unowned { opacity: 0.55; }
+/* 進化・ヒーローの所持状況。カード画像を並べ、未所持は薄く白黒にする */
+.special-count { font-size: 13px; font-weight: 500; color: var(--text-sub); margin-left: 8px; }
+.special-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px; margin-bottom: 20px;
+}
+.special-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  text-align: center; color: inherit; text-decoration: none; min-width: 0;
+}
+.special-card .card-img { width: 56px; height: 68px; }
+.special-card .special-name {
+  font-size: 11px; line-height: 1.3; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.special-card .special-state { font-size: 10px; color: var(--pos); }
+.special-card.unowned { opacity: 0.45; filter: grayscale(1); }
+.special-card.unowned .special-state { color: var(--text-mute); }
 
 @media (max-width: 640px) {
   /* 1枚＝1行のまま、画面幅に収める。列を折り返すと1枚に3行かかり、

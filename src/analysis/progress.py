@@ -214,6 +214,54 @@ def _by_level(row):
     return (0, -row["level"], -(row["reach_level"] or 0), -row["used"])
 
 
+def _special_owned(kind, evolution_level, has_evo):
+    """進化・ヒーローを所持しているかを判定する。
+
+    公式APIは、所持状況を evolutionLevel の1つの数値でしか返さない。
+    対戦中の装備と同じく、1 を進化、2 以上をヒーローとみなす。ただし、
+    進化の無いヒーロー専用のカードは、1 以上でヒーローを所持しているとみなす。
+    実データでの確認はできていない。
+    """
+    level = evolution_level or 0
+    if kind == "evo":
+        return level >= 1
+    return level >= (2 if has_evo else 1)
+
+
+def special_cards(conn, player_tag):
+    """進化・ヒーローがあるカードの一覧と、そのうち所持しているものを返す。
+
+    進化・ヒーローがあるかどうかは、カードマスタの画像URL（API の
+    iconUrls.evolutionMedium / heroMedium）の有無で判断する。
+    並びは、所持しているものを先に、次いでコストの低い順、名前順。
+    """
+    cards = conn.execute(
+        "SELECT card_id, name_en, name_ja, elixir_cost, icon_path,"
+        " evo_icon_url, evo_icon_path, hero_icon_url, hero_icon_path"
+        " FROM cards WHERE is_support = 0"
+        "   AND (evo_icon_url IS NOT NULL OR hero_icon_url IS NOT NULL)").fetchall()
+    owned = {r["card_id"]: r["evolution_level"] for r in repo.player_cards(conn, player_tag)}
+
+    result = {}
+    for kind in ("evo", "hero"):
+        rows = []
+        for card in cards:
+            if card[f"{kind}_icon_url"] is None:
+                continue
+            rows.append({
+                "card_id": card["card_id"],
+                "name": card["name_ja"] or card["name_en"],
+                "elixir_cost": card["elixir_cost"],
+                # 進化版・ヒーロー版の画像が未保存なら、通常の画像で代用する
+                "icon_path": card[f"{kind}_icon_path"] or card["icon_path"],
+                "owned": _special_owned(kind, owned.get(card["card_id"]),
+                                        card["evo_icon_url"] is not None),
+            })
+        rows.sort(key=lambda r: (not r["owned"], r["elixir_cost"] or 0, r["name"]))
+        result[kind] = {"rows": rows, "owned": sum(1 for r in rows if r["owned"])}
+    return result
+
+
 def summary(conn, player_tag, rows):
     """育成状況の要約（画面の上に出す指標）を返す。"""
     owned = [r for r in rows if r["owned"]]

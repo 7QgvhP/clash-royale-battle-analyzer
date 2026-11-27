@@ -303,6 +303,7 @@ def card_list_view():
             "active": "summary", "nav_active": "cardlist",
             "rows": rows,
             "progress_summary": progress_analysis.summary(conn, filters.player_tag, rows),
+            "special_cards": progress_analysis.special_cards(conn, filters.player_tag),
             "rarity_labels": cardstats_analysis.RARITY_LABELS_JA,
             "game_max_level": repo.game_max_level(conn) or 16,
             "upgrade_source": (progress_analysis.upgrade_table(conn) or {}).get("source"),

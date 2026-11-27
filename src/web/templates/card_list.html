@@ -31,6 +31,30 @@
   </div>
 </div>
 
+{# 進化・ヒーローは、表の列には足さず、カード画像の一覧で別に示す #}
+{% for kind, label in (("evo", "進化"), ("hero", "ヒーロー")) %}
+  {% set group = special_cards[kind] %}
+  {% if group.rows %}
+  <h2>{{ label }}の所持状況
+    <span class="special-count">{{ group.owned }} / {{ group.rows | length }}枚</span></h2>
+  <div class="special-grid">
+    {% for c in group.rows %}
+    <a class="special-card{% if not c.owned %} unowned{% endif %}" href="{{ card_url(c.card_id) }}"
+       title="{{ c.name }}（{{ '所持' if c.owned else '未所持' }}）">
+      {% if c.icon_path %}
+        <img class="card-img" src="{{ asset_url('cards/' ~ c.icon_path) }}"
+             alt="{{ c.name }}" loading="lazy">
+      {% else %}
+        <span class="card-img placeholder"></span>
+      {% endif %}
+      <span class="special-name">{{ c.name }}</span>
+      <span class="special-state">{{ '所持' if c.owned else '未所持' }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}
+
 <h2>カードごとの育成状況</h2>
 
 <div class="table-wrap">
@@ -149,6 +173,9 @@
   セットの総数はカードによって違い、3セットあるカードは最終的に10、2セットなら7で打ち止めになる。
   公式APIはどのカードも10と返し、解放の状況も返さないため、
   上限はタスクセットの数から、解放はカードのレベルから求めている。<br>
+  <strong style="font-weight:600">進化・ヒーローの所持状況</strong> は、進化版・ヒーロー版があるカードの一覧で、
+  所持していないものは薄く表示している。公式APIは所持状況を1つの数値（evolutionLevel）でしか返さないため、
+  1 を進化、2 以上をヒーロー（進化の無いカードは 1 以上をヒーロー）とみなしている。<br>
   {% if progress_summary.updated_at %}
     カードの枚数とレベルは {{ progress_summary.updated_at }}（UTC）時点のもの。収集のたびに更新する。<br>
   {% endif %}
