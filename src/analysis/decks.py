@@ -79,8 +79,10 @@ def regroup_decks(conn, threshold, player_tag=None):
 def card_icon(row, evolution_level):
     """装備の状態に合わせたカード画像のパスを返す。
 
-    対戦中の evolutionLevel が 1 なら進化、2 以上ならヒーローとみなす。
-    該当する画像が無いときは通常の画像を使う（表示が欠けないようにするため）。
+    evolutionLevel は、どの版かを表すビットの和である（1=進化、2=ヒーロー、
+    3=両方）。両方のビットが立っている場合は、どちらで出したかを区別できないため
+    ヒーロー版で示す。該当する画像が無いときは通常の画像を使う（表示が欠けない
+    ようにするため）。
     """
     level = evolution_level or 0
     if level >= 2 and row["hero_icon_path"]:

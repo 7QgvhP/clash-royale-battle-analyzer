@@ -24,6 +24,11 @@ TASKS_PER_SET = 3
 # 段階は「完了したタスク数 + 1」。最初の1は、3勝してマスタリーを解放した分。
 MASTERY_BASE = 1
 
+# 進化版・ヒーロー版の所持を表すビット。公式APIの evolutionLevel /
+# maxEvolutionLevel は、この2つのビットの和になっている。
+EVO_BIT = 1
+HERO_BIT = 2
+
 # 解放レベルの出典。公式APIはこの情報を持たない。
 MASTERY_UNLOCK_SOURCE = {
     "name": "Clash Royale Wiki（Card Mastery）",
@@ -214,18 +219,26 @@ def _by_level(row):
     return (0, -row["level"], -(row["reach_level"] or 0), -row["used"])
 
 
-def _special_owned(kind, evolution_level, has_evo):
+def _special_owned(kind, evolution_level):
     """進化・ヒーローを所持しているかを判定する。
 
-    公式APIは、所持状況を evolutionLevel の1つの数値でしか返さない。
-    対戦中の装備と同じく、1 を進化、2 以上をヒーローとみなす。ただし、
-    進化の無いヒーロー専用のカードは、1 以上でヒーローを所持しているとみなす。
-    実データでの確認はできていない。
+    公式APIの evolutionLevel は、段階を表す数値ではなく、どの版を持っているかを
+    表すビットの和である（1=進化、2=ヒーロー、3=両方）。同じ並びで
+    maxEvolutionLevel も、そのカードに用意されている版の和になっている
+    （進化のみ=1、ヒーローのみ=2、両方=3）。
+
+    実データで次を確認した。
+
+      - ヒーロー版しか無いカード（バーサーカー、アイスウィザードなど。
+        maxEvolutionLevel=2）の所持は必ず 2 で、1 は現れない。
+      - 両方あるカード（maxEvolutionLevel=3）には 1 と 2 の双方が現れ、
+        対戦データには 3 もある。
+
+    そのため、段階として大小で比べると、ヒーロー版だけを持っているカードが
+    進化版も持っていると判定されてしまう（v1.31.0 の不具合）。
     """
-    level = evolution_level or 0
-    if kind == "evo":
-        return level >= 1
-    return level >= (2 if has_evo else 1)
+    bit = EVO_BIT if kind == "evo" else HERO_BIT
+    return bool((evolution_level or 0) & bit)
 
 
 def special_cards(conn, player_tag):
@@ -254,8 +267,7 @@ def special_cards(conn, player_tag):
                 "elixir_cost": card["elixir_cost"],
                 # 進化版・ヒーロー版の画像が未保存なら、通常の画像で代用する
                 "icon_path": card[f"{kind}_icon_path"] or card["icon_path"],
-                "owned": _special_owned(kind, owned.get(card["card_id"]),
-                                        card["evo_icon_url"] is not None),
+                "owned": _special_owned(kind, owned.get(card["card_id"])),
             })
         rows.sort(key=lambda r: (not r["owned"], r["elixir_cost"] or 0, r["name"]))
         result[kind] = {"rows": rows, "owned": sum(1 for r in rows if r["owned"])}
