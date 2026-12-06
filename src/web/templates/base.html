@@ -40,7 +40,9 @@
     {# 左に収集状況、中央にツール名、右端に表示テーマとプレイヤー切り替えを置く。
        プレイヤー切り替えは頻繁に使わないため、右端で控えめに見せる #}
     <div class="header-status">
-      <div class="status {% if status.state == 'error' %}error{% elif status.warning %}warn{% endif %}">
+      {# 幅が足りないときは末尾を省略するため、全文は title で読めるようにする #}
+      <div class="status {% if status.state == 'error' %}error{% elif status.warning %}warn{% endif %}"
+           {% if status.state != 'none' %}title="最終収集 {{ status.ago }} ／ {{ status.message }}"{% endif %}>
         {% if status.state == 'none' %}
           収集履歴がありません
         {% else %}
