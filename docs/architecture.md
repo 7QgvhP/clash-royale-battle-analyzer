@@ -7,7 +7,7 @@
         |
         | HTTPS（proxy.royaleapi.dev 経由）
         v
-[収集スクリプト collect.py]  <-- Windowsタスクスケジューラが毎日23時に起動
+[収集スクリプト collect.py]  <-- Windowsタスクスケジューラが3時間おきに起動
         |
         | 差分をUPSERT
         v
@@ -69,7 +69,7 @@ clash-royale-battle-analyzer/
 公開サイトのみで運用する構成を標準とする。**ローカルのダッシュボードは起動しなくてよい。**
 
 ```
-[PC] 毎日23時: 収集 → 静的サイトの書き出し → アップロード
+[PC] 3時間おき: 収集 → 静的サイトの書き出し → アップロード
                                     ↓
 [Cloudflare Pages] ← あなたと友人のスマートフォンからいつでも閲覧
 ```

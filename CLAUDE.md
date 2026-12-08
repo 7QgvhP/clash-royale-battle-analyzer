@@ -44,5 +44,5 @@ GitHub Releases は作らない（配布物がないため、タグだけでリ�
 
 ## 注意事項
 - `.env`（API トークン、プレイヤータグ）、`.wrangler/`、`data/` の収集データは、Git 管理外。コミットしない。
-- 公開サイトは、毎日23時の定期タスク（`ClashRoyaleBattleAnalyzer`）が、開発用クローンのコードで作る。`git pull` しないと、push した変更は公開サイトに反映されない。
+- 公開サイトは、3時間おきの定期タスク（`ClashRoyaleBattleAnalyzer`）が、開発用クローンのコードで作る。`git pull` しないと、push した変更は公開サイトに反映されない。
 - 新カードが追加されたら、`src/data/card_names_ja.json` の日本語名を足す（[docs/development.md](docs/development.md#保守)）。
