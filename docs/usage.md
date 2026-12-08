@@ -44,17 +44,16 @@ python -m src.collector.collect --init
 ### 6. 定期収集を登録する
 
 ```bash
-powershell -ExecutionPolicy Bypass -File scripts/register_task.ps1 -Publish -IntervalMinutes 180
+powershell -ExecutionPolicy Bypass -File scripts/register_task.ps1 -Publish -DailyAt 23:00
 ```
 
-Windowsタスクスケジューラに、3時間おきに収集と公開を行うタスクを登録する。
-間隔は `-IntervalMinutes 60` のように変更できる（既定は60分おき）。
+Windowsタスクスケジューラに、毎日23時に収集と公開を行うタスクを登録する。
 収集だけ行い、公開サイトを使わない場合は `-Publish` を外す（後述の「運用形態」を参照）。
 
-`-DailyAt 23:00` のように指定すると、毎日その時刻に1回だけ実行する形にもできる。
-ただし、1日1回では、その日に30戦以上プレイすると取りこぼすうえ、その時刻にPCが
-スリープや電源断だと実行されないことがあり、次に実行されるまでの対戦がまとめて
-失われる。バトルログは直近の数十戦しか取得できないため、間隔指定を標準とする。
+`-DailyAt` を外すと、指定した間隔で繰り返す形になる（既定は60分おき。`-IntervalMinutes 180`
+のように変更できる）。1日1回の収集では、その日に30戦以上プレイすると取りこぼすうえ、
+23時にPCがスリープや電源断だと実行されないことがあり、次に実行されるまでの対戦が
+まとめて失われる。取りこぼしが気になる場合は、間隔指定に切り替える。
 
 ### 7. ダッシュボードを開く
 

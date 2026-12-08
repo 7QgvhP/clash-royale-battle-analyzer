@@ -136,4 +136,4 @@ wiki の書式が揃っていないカードは自動で取れないことがあ
 
 1. 更新するファイルは、[CLAUDE.md](../CLAUDE.md) の「バージョンの記録場所」を参照する。
 2. GitHub Actions はない。タグを push しても、ビルドや配布は行われない（GitHub Releases は作らない）。
-3. 公開サイトへの反映は、開発用クローンで `git pull` したあとの、3時間おきの定期実行（または `python -m src.exporter.publish --skip-collect`）で行われる。
+3. 公開サイトへの反映は、開発用クローンで `git pull` したあとの、23時の定期実行（または `python -m src.exporter.publish --skip-collect`）で行われる。
