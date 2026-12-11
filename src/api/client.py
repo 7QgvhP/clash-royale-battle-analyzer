@@ -111,6 +111,10 @@ class ClashRoyaleClient:
         data = self.get("/cards")
         return data.get("items", []), data.get("supportItems", [])
 
+    def get_seasons(self):
+        """シーズン一覧（終了日時と通し番号つき）を取得する。"""
+        return self.get("/locations/global/seasonsV2").get("items", [])
+
     def download(self, url):
         """画像などのバイナリを取得する。認証ヘッダは不要。"""
         response = requests.get(url, timeout=self.config.timeout_seconds,

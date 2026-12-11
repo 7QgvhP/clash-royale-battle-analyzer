@@ -19,7 +19,8 @@ from src.db import repository as repo
 
 BASELINE_PATH = Path(__file__).resolve().parent / "baseline.json"
 
-PERIODS = ["all", "7d", "30d"]
+# シーズンの区切りは収集のたびに増えるため、比較は全期間だけで行う。
+PERIODS = ["all"]
 MODES = [None, "PvP"]
 
 
@@ -96,12 +97,10 @@ def main():
     if len(diffs) > 40:
         print(f"  ... 他 {len(diffs) - 40} 件")
     print()
-    # 集計の中身を変えていなくても差異が出る要因が2つある。どちらもコードの
+    # 集計の中身を変えていなくても差異が出る要因がある。コードの
     # 不具合ではないため、先に切り分けられるよう明示しておく。
     print("次の場合は、コードを変えていなくても差異が出ます。")
     print("  ・収集によって対戦数が増えたとき")
-    print("  ・7d / 30d の期間は現在時刻を基準にするため、時間の経過で対象がずれたとき")
-    print("    （差異が 7d や 30d の組だけに出ているなら、まずこれを疑う）")
     print("意図した変更であれば --update で基準値を更新してください。")
     return 1
 

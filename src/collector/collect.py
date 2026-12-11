@@ -14,6 +14,7 @@ from src.api import mastery as mastery_api
 from src.api import upgrades as upgrades_api
 from src.api.client import ApiError, ClashRoyaleClient
 from src.api.models import parse_battle
+from src.analysis import seasons as seasons_analysis
 from src.config import (CARD_IMAGE_DIR, CARD_NAMES_PATH, CARD_STATS_COLUMNS_PATH,
                         CARD_STATS_MANUAL_PATH, CARD_WEB_DIR, LOG_DIR,
                         MASTERY_NAMES_PATH, get_config)
@@ -374,6 +375,17 @@ def refresh_card_assets(conn, client):
         return 0
 
 
+def update_seasons(conn, client):
+    """シーズン一覧を更新する。期間の絞り込みの区切りに使う。
+
+    ここでの失敗は収集全体を止めない。前回保存した一覧のまま集計できる。
+    """
+    try:
+        seasons_analysis.save_from_api(conn, client.get_seasons())
+    except Exception as e:
+        logging.warning("シーズン一覧の更新に失敗しました: %s", e)
+
+
 def collect_battles(conn, client, config):
     """登録されている全プレイヤーの対戦を収集する。
 
@@ -387,6 +399,7 @@ def collect_battles(conn, client, config):
 
     # 新しいカードや、後から公開された画像を取りこぼさないようにする
     refresh_card_assets(conn, client)
+    update_seasons(conn, client)
 
     total_new = 0
     failed = []

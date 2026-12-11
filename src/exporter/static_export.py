@@ -22,7 +22,6 @@ from src.web import urls as urlmod
 DIST_DIR = ROOT / "dist"
 STATIC_DIR = ROOT / "src" / "web" / "static"
 
-PERIODS = ["all", "7d", "30d", "90d"]
 MODES = [None, "PvP", "pathOfLegend"]
 
 # 絞り込みの組み合わせではないディレクトリ。古いページの掃除で消さないよう除外する。
@@ -46,13 +45,16 @@ def get_secret(conn, rotate=False):
 def enumerate_combos(conn):
     """書き出す絞り込みの組み合わせを列挙する。"""
     from src.analysis import decks as decks_analysis
+    from src.analysis import seasons as seasons_analysis
 
+    # 期間は「全期間」と、選択肢に出す直近のシーズン
+    periods = ["all"] + [s["key"] for s in seasons_analysis.recent(conn)]
     combos = []
     for player in repo.list_players(conn):
         tag = player["player_tag"]
         deck_ids = [None] + [g["group_id"]
                              for g in decks_analysis.list_deck_groups(conn, tag)]
-        for period in PERIODS:
+        for period in periods:
             for mode in MODES:
                 for deck in deck_ids:
                     combos.append((tag, period, mode, deck))

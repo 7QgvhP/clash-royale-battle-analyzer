@@ -11,6 +11,7 @@ from src.analysis import cardstats as cardstats_analysis
 from src.analysis import decks as decks_analysis
 from src.analysis import detail as detail_analysis
 from src.analysis import progress as progress_analysis
+from src.analysis import seasons as seasons_analysis
 from src.analysis import spells as spells_analysis
 from src.analysis import stats as stats_analysis
 from src.analysis import trends as trends_analysis
@@ -30,12 +31,13 @@ MODE_LABELS = {
     "pathOfLegend": "ランク戦",
 }
 
-PERIOD_LABELS = {
-    "all": "全期間",
-    "7d": "過去7日",
-    "30d": "過去30日",
-    "90d": "過去90日",
-}
+
+
+def period_labels(conn):
+    """期間の選択肢を返す。「全期間」と、直近のシーズン（新しい順）。"""
+    labels = {"all": "全期間"}
+    labels.update({s["key"]: s["label"] for s in seasons_analysis.recent(conn)})
+    return labels
 
 
 def get_conn():
@@ -120,7 +122,7 @@ def base_context(conn, filters):
     ctx = {
         "filters": filters,
         "query": filters.to_query_string(),
-        "period_labels": PERIOD_LABELS,
+        "period_labels": period_labels(conn),
         "mode_labels": MODE_LABELS,
         # デッキ一覧・収集状況は、表示中のプレイヤーのものに限る。
         "deck_groups": decks_analysis.list_deck_groups(conn, filters.player_tag),
@@ -155,7 +157,8 @@ def screen(route, name, template):
         def wrapper():
             conn = get_conn()
             try:
-                filters = Filters.from_request(request.args, repo.default_player_tag(conn))
+                filters = Filters.from_request(request.args, repo.default_player_tag(conn),
+                                               seasons_analysis.bounds(conn))
                 ctx = base_context(conn, filters)
                 ctx["active"] = name
                 ctx["nav_active"] = name
@@ -264,7 +267,8 @@ def card_view(card_id):
 
         # 詳細ページ自体は絞り込みを持たないが、ヘッダとナビは共通のものを使う。
         # どのプレイヤーの画面から来たかはリクエストから引き継ぐ。
-        filters = Filters.from_request(request.args, repo.default_player_tag(conn))
+        filters = Filters.from_request(request.args, repo.default_player_tag(conn),
+                                       seasons_analysis.bounds(conn))
         ctx = base_context(conn, filters)
         ctx.update({"active": "cards", "detail": detail})  # nav_active は None のまま
         return render_template("card.html", **ctx)
@@ -281,7 +285,8 @@ def card_list_view():
     """
     conn = get_conn()
     try:
-        filters = Filters.from_request(request.args, repo.default_player_tag(conn))
+        filters = Filters.from_request(request.args, repo.default_player_tag(conn),
+                                       seasons_analysis.bounds(conn))
         rows = progress_analysis.card_progress(conn, filters.player_tag)
         ctx = base_context(conn, filters)
         # プレイヤー切替はサマリーへ向ける。この画面には期間などの絞り込みが無い。
@@ -309,7 +314,8 @@ def spells_view():
     try:
         data = spells_analysis.calculator_data(conn)
         # 同上。カード詳細へのリンクにも、見ているプレイヤーを引き継がせる。
-        filters = Filters.from_request(request.args, repo.default_player_tag(conn))
+        filters = Filters.from_request(request.args, repo.default_player_tag(conn),
+                                       seasons_analysis.bounds(conn))
         # 画像とカード詳細への行き先は、サーバー稼働時と静的サイトで異なるためここで決める
         for item in data["spells"] + data["units"]:
             item["url"] = urlmod.card_url(item["card_id"], STATIC_MODE, filters)
