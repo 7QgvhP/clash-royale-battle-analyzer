@@ -10,7 +10,6 @@ from src.analysis import cards as cards_analysis
 from src.analysis import cardstats as cardstats_analysis
 from src.analysis import decks as decks_analysis
 from src.analysis import detail as detail_analysis
-from src.analysis import levels as levels_analysis
 from src.analysis import progress as progress_analysis
 from src.analysis import spells as spells_analysis
 from src.analysis import stats as stats_analysis
@@ -207,19 +206,6 @@ def deck_view(conn, filters):
         "overall": stats_analysis.overall(conn, filters, config),
         "rows": decks_analysis.deck_group_stats(conn, filters, config),
         "config_threshold": config.similarity_threshold,
-    }
-
-
-@screen("/levels", "levels", "levels.html")
-def level_view(conn, filters):
-    """画面5: カードレベル分析。"""
-    return {
-        "overall": stats_analysis.overall(conn, filters, config),
-        "buckets": levels_analysis.level_diff_stats(conn, filters, config),
-        "summary": levels_analysis.level_summary(conn, filters),
-        "correlation": levels_analysis.level_correlation(conn, filters),
-        "bucket_step": config.level_bucket_step,
-        "fit": levels_analysis.level_logistic_fit(conn, filters),
     }
 
 

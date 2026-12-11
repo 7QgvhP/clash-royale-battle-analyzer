@@ -20,8 +20,6 @@
 |---|---|---|---|---|
 | `analysis.min_matches` | 勝率をグレー表示（参考値扱い）にする試合数のしきい値 | 整数 | `20` | いいえ |
 | `analysis.z_score` | 信頼区間の水準（95%）に対応する z スコア | 数値 | `1.96` | いいえ |
-| `analysis.level_bucket_step` | レベル差を集計する刻み幅（0.125 の倍数） | 数値 | `0.25` | いいえ |
-| `analysis.level_trend_window` | 未使用（v1.8.0 で傾向線を廃止。設定の互換のため残している） | 数値 | `0.5` | いいえ |
 | `analysis.exclude_draws` | 引き分けを勝率の母数から除外するか | 真偽値 | `false` | いいえ |
 | `analysis.target_battle_types` | 集計対象のバトル種別（`PvP` = ラダー、`pathOfLegend` = ランク戦）。ほかは記録だけ | 文字列の配列 | `[PvP, pathOfLegend]` | いいえ |
 | `analysis.target_deck_selections` | 集計対象のデッキ選択方式（`collection` 以外は除外） | 文字列の配列 | `[collection]` | いいえ |
@@ -59,8 +57,6 @@
 - `publish.enabled` / `publish.project_name` — 公開の有効化とプロジェクト名
 - `publish.history_limit` — 公開サイトに載せる対戦履歴の件数（既定100）
 - `publish.branch` — Cloudflare Pages の本番ブランチ名（既定 production）。wrangler は git リポジトリ内だとローカルのブランチ名を配信先として扱うため、食い違うとプレビュー配信になり公開URLに反映されない
-- `level_bucket_step` — レベル差を集計する刻み幅（既定0.25、最小0.125）
-- `level_trend_window` — 傾向線をならす範囲。v1.8.0 で傾向線を廃止したため**現在は未使用**
 
 ## コマンドラインオプション
 

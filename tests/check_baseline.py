@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from src.analysis import cards, decks, levels, stats, trends
+from src.analysis import cards, decks, stats, trends
 from src.analysis.filters import Filters
 from src.config import get_config
 from src.db import repository as repo
@@ -44,8 +44,6 @@ def snapshot():
                                    r["appearance_rate"]] for r in rows],
                         "decks": [[d["group_id"], d["total"], d["rate"], d["avg_level"]]
                                   for d in decks.deck_group_stats(conn, f, config)],
-                        "levels": [[b["key"], b["total"], b["rate"]]
-                                   for b in levels.level_diff_stats(conn, f, config)],
                         "trend": [[t["bucket"], t["wins"], t["losses"]]
                                   for t in trends.win_rate_trend(conn, f, config)],
                     }

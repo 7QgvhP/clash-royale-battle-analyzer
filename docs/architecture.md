@@ -46,8 +46,7 @@ clash-royale-battle-analyzer/
 │   ├── analysis/
 │   │   ├── stats.py          # 勝率・Wilson信頼区間
 │   │   ├── cards.py          # 相手カード別集計
-│   │   ├── decks.py          # デッキ類似度グループ化
-│   │   └── levels.py         # レベル差分析
+│   │   └── decks.py          # デッキ類似度グループ化
 │   ├── web/
 │   │   ├── app.py            # Flaskアプリ
 │   │   ├── templates/

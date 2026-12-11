@@ -62,8 +62,6 @@ class Config:
         self.min_matches = int(analysis.get("min_matches", 20))
         self.z_score = float(analysis.get("z_score", 1.96))
         self.exclude_draws = bool(analysis.get("exclude_draws", True))
-        self.level_bucket_step = float(analysis.get("level_bucket_step", 0.25))
-        self.level_trend_window = float(analysis.get("level_trend_window", 0.5))
         self.target_battle_types = list(analysis.get("target_battle_types", ["PvP", "pathOfLegend"]))
         self.target_deck_selections = list(analysis.get("target_deck_selections", ["collection"]))
 
