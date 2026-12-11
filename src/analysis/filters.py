@@ -1,19 +1,24 @@
 # -*- coding: utf-8 -*-
 """集計時の絞り込み条件。"""
+from datetime import datetime, timedelta, timezone
 
 
 class Filters:
-    """期間（シーズン）・モード・自デッキによる絞り込み条件を保持する。
+    """期間・モード・自デッキによる絞り込み条件を保持する。
 
     SQLの WHERE 句とパラメータを組み立てる責務を持つ。
     """
 
+    PERIODS = {
+        "all": None,
+        "7d": 7,
+        "30d": 30,
+        "90d": 90,
+    }
+
     def __init__(self, period="all", modes=None, deck_group_id=None,
-                 player_tag=None, countable_only=True, seasons=None):
-        # seasons はシーズンの key → (since, until) の辞書（seasons.bounds の戻り値）。
-        # 一覧に無い期間は「全期間」として扱う。
-        self.seasons = seasons or {}
-        self.period = period if period in self.seasons else "all"
+                 player_tag=None, countable_only=True):
+        self.period = period if period in self.PERIODS else "all"
         # 空リストは「絞り込みなし」として扱う。
         self.modes = list(modes) if modes else []
         self.deck_group_id = deck_group_id
@@ -24,12 +29,11 @@ class Filters:
     @property
     def since(self):
         """期間指定の開始日時をAPI形式（YYYYMMDDThhmmss.000Z）で返す。"""
-        return self.seasons.get(self.period, (None, None))[0]
-
-    @property
-    def until(self):
-        """期間指定の終了日時（この日時を含まない）を返す。現在のシーズンは None。"""
-        return self.seasons.get(self.period, (None, None))[1]
+        days = self.PERIODS.get(self.period)
+        if days is None:
+            return None
+        start = datetime.now(timezone.utc) - timedelta(days=days)
+        return start.strftime("%Y%m%dT%H%M%S.000Z")
 
     def where(self, alias="m"):
         """WHERE句の条件文字列とパラメータを返す。"""
@@ -47,11 +51,6 @@ class Filters:
         if since:
             clauses.append(f"{alias}.battle_time >= ?")
             params.append(since)
-
-        until = self.until
-        if until:
-            clauses.append(f"{alias}.battle_time < ?")
-            params.append(until)
 
         if self.modes:
             placeholders = ", ".join("?" for _ in self.modes)
@@ -79,7 +78,7 @@ class Filters:
         return q
 
     @classmethod
-    def from_request(cls, args, default_player_tag=None, seasons=None):
+    def from_request(cls, args, default_player_tag=None):
         """FlaskのリクエストパラメータからFiltersを組み立てる。"""
         modes = [m for m in (args.get("modes") or "").split(",") if m]
         deck = args.get("deck")
@@ -88,4 +87,4 @@ class Filters:
         if player:
             player = "#" + player.lstrip("#").upper()
         return cls(period=args.get("period", "all"), modes=modes,
-                   deck_group_id=deck_group_id, player_tag=player, seasons=seasons)
+                   deck_group_id=deck_group_id, player_tag=player)

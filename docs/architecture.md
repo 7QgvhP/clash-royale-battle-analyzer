@@ -46,8 +46,7 @@ clash-royale-battle-analyzer/
 │   ├── analysis/
 │   │   ├── stats.py          # 勝率・Wilson信頼区間
 │   │   ├── cards.py          # 相手カード別集計
-│   │   ├── decks.py          # デッキ類似度グループ化
-│   │   └── seasons.py        # シーズンの区切り（期間の絞り込み）
+│   │   └── decks.py          # デッキ類似度グループ化
 │   ├── web/
 │   │   ├── app.py            # Flaskアプリ
 │   │   ├── templates/
@@ -110,7 +109,6 @@ clash-royale-battle-analyzer/
 | 対戦履歴 | `GET /v1/players/{tag}/battlelog` | 1時間おき |
 | プロフィール | `GET /v1/players/{tag}` | 1時間おき |
 | カードマスタ | `GET /v1/cards` | 初回および手動更新時のみ |
-| シーズン一覧 | `GET /v1/locations/global/seasonsV2` | 収集のたび |
 
 - ベースURL（プロキシ経由）: `https://proxy.royaleapi.dev/v1`
 - ベースURL（直接）: `https://api.clashroyale.com/v1`
@@ -137,7 +135,7 @@ clash-royale-battle-analyzer/
 | `/clans/{tag}/riverracelog` | クラン戦の記録 | 未使用 |
 | `/clans?name=...` | クラン検索 | 未使用 |
 | `/locations` | 地域一覧（262件） | 未使用 |
-| `/locations/global/seasonsV2` | シーズン一覧（通し番号 `uniqueId`・終了日時 `endTime`） | **利用中**（期間の絞り込みの区切り） |
+| `/locations/global/seasonsV2` | シーズン一覧（146件） | 未使用。応答は返るが、`uniqueId`・`endTime`・`code` が全件 `null` のため、シーズンの区切りには使えない（v1.34.0 で試して v1.35.0 で差し戻した） |
 | `/locations/{id}/rankings/players` | 地域別プレイヤーランキング | 未使用 |
 | `/locations/{id}/rankings/clans` | 地域別クランランキング | 未使用 |
 | `/globaltournaments` | 開催中のグローバルトーナメント | 未使用 |
