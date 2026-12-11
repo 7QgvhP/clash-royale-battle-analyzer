@@ -181,7 +181,7 @@ def summary(conn, filters):
         "overall": stats_analysis.overall(conn, filters, config),
         "unit": unit,
         "win_trend": trends_analysis.win_rate_trend(conn, filters, config, unit),
-        "trophy_trend": trends_analysis.trophy_trend(conn, filters),
+        "trophy_trend": trends_analysis.trophy_trend(conn, filters, unit),
     }
 
 

@@ -76,21 +76,46 @@ def _win_rate_by_count(conn, filters, config, size):
     return points
 
 
-def trophy_trend(conn, filters):
-    """トロフィーの推移を返す。トロフィー情報のない対戦は除外する。"""
+def trophy_trend(conn, filters, unit="day"):
+    """トロフィーの推移を返す。トロフィー情報のない対戦は除外する。
+
+    勝率の推移と同じ単位（日次・週次・対戦数ごと）で区切り、各区切りの
+    最後の対戦を終えた時点のトロフィーを1点とする。単位をそろえることで、
+    2つのグラフを同じ区切りで見比べられるようにする。
+    """
     where, params = filters.where()
+    week = f"date(julianday({DATE_KEY}) - (CAST(strftime('%w', {DATE_KEY}) AS INTEGER)))"
     rows = conn.execute(f"""
-        SELECT m.battle_time, m.starting_trophies, m.trophy_change
+        SELECT {DATE_KEY} AS day, {week} AS week,
+               m.starting_trophies, m.trophy_change
         FROM matches m
         WHERE {where} AND m.starting_trophies IS NOT NULL
         ORDER BY m.battle_time
     """, params).fetchall()
 
-    points = []
-    for r in rows:
-        after = r["starting_trophies"] + (r["trophy_change"] or 0)
-        points.append({"battle_time": r["battle_time"], "trophies": after})
-    return points
+    trophies = [r["starting_trophies"] + (r["trophy_change"] or 0) for r in rows]
+
+    if unit in COUNT_UNITS:
+        size = COUNT_UNITS[unit]
+        # 勝率の推移と同じく、最新の点が直近の対戦になるよう新しい側から区切り、
+        # 最も古い端数の区切りは除く。横軸は古い側から数えた対戦数とする。
+        offset = len(rows) % size
+        points = []
+        for end in range(offset + size, len(rows) + 1, size):
+            last = end - offset
+            points.append({
+                "bucket": f"{last}戦",
+                "title": f"{last}戦目（{rows[end - 1]['day']}）",
+                "trophies": trophies[end - 1],
+            })
+        return points
+
+    # 日次・週次は、同じ区切りの対戦を後ろの値で上書きして、区切りの最後の値を残す。
+    key = "week" if unit == "week" else "day"
+    last_by_bucket = {}
+    for r, value in zip(rows, trophies):
+        last_by_bucket[r[key]] = value
+    return [{"bucket": b, "title": b, "trophies": v} for b, v in last_by_bucket.items()]
 
 
 # 相手のデッキに特定のカードを含む対戦に限る条件。対戦履歴の絞り込みでだけ使う。
